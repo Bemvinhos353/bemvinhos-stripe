@@ -63,6 +63,7 @@ module.exports = async (req, res) => {
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
         payment_method_types: ['card'],
+      billing_address_collection: 'required', // full address on the payment page + invoice
         line_items: [{
           quantity: seats,
           price_data: {
@@ -178,6 +179,7 @@ module.exports = async (req, res) => {
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       payment_method_types: ['card'],
+      billing_address_collection: 'required', // full address on the payment page + invoice
       line_items: [{
         quantity: 1,
         price_data: {
