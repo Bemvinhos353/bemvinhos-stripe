@@ -30,12 +30,12 @@ const PROMO_CODES = {
   AMI25: { pct: 25 },
   'VIP75@BEM': { pct: 75 },
   'VIP50@VINHOS': { pct: 50 },
-  'TASTING40@BEM': { pct: 40 },
-};
+  };
 
 // Wines not yet in SAQ inventory — orders containing them are refused.
 // Must match COMING_SOON_WINERIES on the website. Empty it when they arrive: []
 const BLOCKED_WINERIES = ['Vinha dos 9'];
+const BLOCKED_UNTIL = Date.parse('2026-12-06T00:00:00-05:00'); // opens automatically on Dec 6
 
 // Used when the customer doesn't choose a pickup branch.
 const DEFAULT_BRANCH = 'Centre de distribution SAQ — 1947 Rue des Futailles, Montréal, QC H1N 3P1';
@@ -96,7 +96,7 @@ module.exports = async (req, res) => {
 
     const items = Array.isArray(body.items) ? body.items : [];
     if (!items.length) return res.status(400).json({ error: 'empty_cart' });
-    const blocked = items.some((it) =>
+    const blocked = Date.now() < BLOCKED_UNTIL && items.some((it) =>
       BLOCKED_WINERIES.some((w) => String(it.winery || '') === w || String(it.name || '').startsWith(w)));
     if (blocked) return res.status(400).json({ error: 'not_in_inventory' });
 
@@ -180,6 +180,7 @@ module.exports = async (req, res) => {
       mode: 'payment',
       payment_method_types: ['card'],
       billing_address_collection: 'required', // full address on the payment page + invoice
+      phone_number_collection: { enabled: true }, // phone number, required on the payment page
       line_items: [{
         quantity: 1,
         price_data: {
