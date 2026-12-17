@@ -30,6 +30,7 @@ const PROMO_CODES = {
   AMI25: { pct: 25 },
   'VIP75@BEM': { pct: 75 },
   'VIP50@VINHOS': { pct: 50 },
+  'VIP95@BEMSPECIAL': { pct: 95 },
   };
 
 // Wines not yet in SAQ inventory — orders containing them are refused.
