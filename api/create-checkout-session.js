@@ -31,6 +31,7 @@ const PROMO_CODES = {
   'VIP75@BEM': { pct: 75 },
   'VIP50@VINHOS': { pct: 50 },
   'VIP95@BEMSPECIAL': { pct: 95 },
+  'VIPBEM@27': { pct: 27 }, // Bonne année 2027
   };
 
 // Wines not yet in SAQ inventory — orders containing them are refused.
