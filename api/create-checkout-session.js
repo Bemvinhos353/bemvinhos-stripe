@@ -30,9 +30,9 @@ const PROMO_CODES = {
   AMI25: { pct: 25 },
   'VIP75@BEM': { pct: 75 },
   'VIP50@VINHOS': { pct: 50 },
-  'VIP95@BEMSPECIAL': { pct: 95 },
+  'TASTING40@BEM': { pct: 40 },
   'VIPBEM@27': { pct: 27 }, // Bonne année 2027
-  };
+};
 
 // Wines not yet in SAQ inventory — orders containing them are refused.
 // Must match COMING_SOON_WINERIES on the website. Empty it when they arrive: []
@@ -58,10 +58,9 @@ module.exports = async (req, res) => {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     // ---- Tasting dinner tickets: 85 $ per guest, all included (tax + tip) ----
     if (body.type === 'tasting') {
-      return res.status(400).json({ error: 'sold_out' }); // Porto Mar Nov 26 — sold out
       const seats = Math.max(1, Math.min(10, Math.round(Number(body.seats) || 1)));
       const SITE_T = process.env.SITE_URL || 'https://bemvinhos.com';
-      const meta = { type: 'tasting', event: 'Porto Mar — 26 nov. 2026, 19 h 15', seats: String(seats) };
+      const meta = { type: 'tasting', event: 'Viva — mi-janvier 2027 (TBD)', seats: String(seats) };
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
         payment_method_types: ['card'],
@@ -72,22 +71,22 @@ module.exports = async (req, res) => {
             currency: 'cad',
             unit_amount: 8500,
             product_data: {
-              name: 'BEMVINHOS — Dîner-dégustation Porto Mar',
-              description: "Tasting dinner at Porto Mar, Nov 26 — food and wine served by Porto Mar. Jeudi 26 novembre 2026, 19 h 15 · 201, place d'Youville · Six vins, six plats · Taxes et pourboire inclus",
+              name: 'BEMVINHOS — Dîner-dégustation Viva',
+              description: 'Tasting dinner at Viva, mid-January 2027 (exact date TBD). Mi-janvier 2027, date exacte à confirmer · 107, rue Rachel Est, Montréal · Six vins, six plats · Taxes et pourboire inclus',
             },
           },
         }],
         customer_creation: 'always',
         phone_number_collection: { enabled: true },
         metadata: meta,
-        payment_intent_data: { description: `Dégustation Porto Mar — ${seats} place(s)`, metadata: meta },
+        payment_intent_data: { description: `Dégustation Viva — ${seats} place(s)`, metadata: meta },
         invoice_creation: {
           enabled: true,
           invoice_data: {
-            description: `Tasting dinner at Porto Mar, Nov 26 — food and wine served by Porto Mar. (${seats} place(s))`,
+            description: `Tasting dinner at Viva, mid-January 2027, date TBD (${seats} place(s))`,
             metadata: meta,
-            custom_fields: [{ name: 'Date', value: 'Jeu. 26 nov. 2026, 19 h 15' }, { name: 'Places', value: String(seats) }],
-            footer: "Tasting dinner at Porto Mar, Nov 26 — food and wine served by Porto Mar. Porto Mar, 201, place d'Youville, Vieux-Montréal. Taxes et pourboire inclus. Au plaisir de vous y voir ! — BEMVINHOS · asantos@bemvinhos.com",
+            custom_fields: [{ name: 'Date', value: 'Mi-janv. 2027 (à confirmer)' }, { name: 'Places', value: String(seats) }],
+            footer: 'Tasting dinner at Viva, mid-January 2027 (exact date TBD). Viva, 107, rue Rachel Est, Montréal (QC) H2W 1C8. Taxes et pourboire inclus. Au plaisir de vous y voir ! — BEMVINHOS · asantos@bemvinhos.com',
           },
         },
         success_url: `${SITE_T}/?tasting=1#degustations`,
